@@ -36,7 +36,7 @@ export function BackupPanel() {
     <section className="form">
       <div>
         <h2>Backup</h2>
-        <p className="muted">Everything is saved on this device only. Use a backup to move to another device or to stay safe.</p>
+        <p className="muted">A copy of everything on this device. Use it to move to another device or to stay safe.</p>
       </div>
       {pdfs > 0 && <label className="check"><input type="checkbox" checked={withFiles} onChange={(e) => setWithFiles(e.target.checked)} /> Include PDF files ({pdfs})</label>}
       <div className="row">
@@ -57,7 +57,7 @@ export function BackupPanel() {
             {' '}{Object.keys(pending.state.sessions.OLL.mastery).length + Object.keys(pending.state.sessions.PLL.mastery).length} rated cases.
             {pending.missingFiles > 0 && ` ${pending.missingFiles} PDF files are not included.`}
           </p>
-          <p><strong>This replaces all CubeLab data on this device.</strong></p>
+          <p><strong>This replaces all CubeLab data on this device, and in your account if you are signed in.</strong></p>
           <div className="row">
             <button disabled={busy} onClick={() => attempt(async () => { await restoreBackup(pending); setPending(undefined); setMessage('Backup restored.') })}>Replace my data</button>
             <button onClick={() => setPending(undefined)}>Cancel</button>

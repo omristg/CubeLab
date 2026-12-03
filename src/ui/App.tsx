@@ -7,6 +7,7 @@ import { Guide } from './Guide'
 import { Home } from './Home'
 import { Library } from './Library'
 import { Practice } from './Practice'
+import { Privacy } from './Privacy'
 import { href, useRoute } from './route'
 import { Solve } from './Solve'
 import { Settings } from './Settings'
@@ -54,6 +55,7 @@ export function App() {
       {route.page === 'home' && <Home />}
       {route.page === 'library' && <Library />}
       {route.page === 'guide' && <Guide />}
+      {route.page === 'privacy' && <Privacy />}
       {route.page === 'timer' && <Solve />}
       {route.page === 'settings' && <Settings />}
       {waiting && (

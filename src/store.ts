@@ -119,12 +119,38 @@ function load(): AppState {
 }
 
 let state = load()
+/** The text last written or read, to notice changes made in another tab. */
+let saved = readSaved()
 const listeners = new Set<() => void>()
+
+function readSaved() {
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
+}
+export const hasSavedState = () => readSaved() !== null
+/** Takes over what another tab saved. */
+export function reloadState() {
+  const now = readSaved()
+  if (now === saved || now === null) return
+  saved = now
+  state = load()
+  listeners.forEach((l) => l())
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) reloadState()
+  })
+}
 
 function update(patch: Partial<AppState>) {
   state = { ...state, ...patch }
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    const text = JSON.stringify(state)
+    localStorage.setItem(KEY, text)
+    saved = text
   } catch {
     // Storage full or blocked: keep working in memory.
   }
@@ -134,7 +160,7 @@ function update(patch: Partial<AppState>) {
 const session = (fn: (s: Session) => Session, set = state.set) =>
   update({ sessions: { ...state.sessions, [set]: fn(state.sessions[set]) } })
 
-const subscribe = (l: () => void) => {
+export const subscribe = (l: () => void) => {
   listeners.add(l)
   return () => void listeners.delete(l)
 }

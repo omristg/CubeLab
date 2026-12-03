@@ -1,5 +1,6 @@
 import type { Grouping } from '../data/cases'
 import { InstallSetting } from './Install'
+import { AccountPanel } from './Account'
 import { BackupPanel } from './BackupPanel'
 import { actions, useApp, type Prefs } from '../store'
 
@@ -40,6 +41,7 @@ export function Settings() {
         </label>
       ))}
       <InstallSetting />
+      <AccountPanel />
       <BackupPanel />
     </main>
   )

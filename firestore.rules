@@ -1,0 +1,26 @@
+rules_version = '2';
+// The only protection for stored data. Anything not allowed here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/shards/{shard} {
+      function owner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      function known() {
+        return shard in ['prefs', 'progress', 'algs', 'choices', 'library']
+          || shard.matches('^solves-20[0-9]{2}-(0[1-9]|1[0-2])$');
+      }
+      function valid() {
+        return request.resource.data.keys().hasOnly(['data', 'at'])
+          && request.resource.data.keys().hasAll(['data', 'at'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 900000
+          && request.resource.data.at == request.time;
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner() && known() && valid();
+    }
+  }
+}

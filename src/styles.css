@@ -867,3 +867,18 @@ aside {
     display: none;
   }
 }
+.choices {
+  display: grid;
+  gap: 0.5rem;
+}
+.choices button {
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  padding: 0.7rem 1rem;
+  text-align: start;
+}
+.choices span {
+  font-size: 0.85rem;
+  font-weight: 400;
+}

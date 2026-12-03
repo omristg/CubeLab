@@ -58,10 +58,18 @@ const SECTIONS: [string, string, ReactNode][] = [
       <li>After the first visit CubeLab works offline, except for videos and links. A message appears when a new version is ready.</li>
     </ul>
   )],
+  ['account', 'Account', (
+    <ul>
+      <li>Optional. In <a href="#/settings">Settings</a>, sign in with Google to keep ratings, selections, algorithms, solves, settings and library links the same on all your devices.</li>
+      <li>It works offline too. Changes are sent when you are online again. If two devices change the same thing, the later change wins.</li>
+      <li>PDF files and the history of builds stay on each device. Use a backup to move PDF files.</li>
+      <li>On a shared computer, use Sign out and remove data. See <a href="#/privacy">Privacy</a>.</li>
+    </ul>
+  )],
   ['data', 'Your data', (
     <ul>
-      <li>Everything stays in this browser on this device. Clearing site data deletes it.</li>
-      <li>In <a href="#/settings">Settings</a>, download a backup and restore it on another device. Restoring replaces what is there.</li>
+      <li>Without an account, everything stays in this browser on this device. Clearing site data deletes it.</li>
+      <li>In <a href="#/settings">Settings</a>, download a backup and restore it on another device. Restoring replaces what is there, and in your account when you are signed in.</li>
     </ul>
   )],
 ]
