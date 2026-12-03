@@ -20,7 +20,7 @@ export function Privacy() {
         <h2>Other services</h2>
         <ul>
           <li>Opening a video loads it from YouTube, which applies its own privacy terms.</li>
-          <li>The sign-in screen loads code from Google.</li>
+          <li>The account features load code from Google, including reCAPTCHA, which checks that requests come from CubeLab and not from a bot.</li>
         </ul>
       </section>
       <section>

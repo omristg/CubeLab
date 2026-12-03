@@ -1,16 +1,25 @@
 /** Loaded only when an account is used. The configuration is public; firestore.rules protects the data. */
 import { initializeApp } from 'firebase/app'
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 import {
   browserLocalPersistence, browserPopupRedirectResolver, deleteUser, GoogleAuthProvider, indexedDBLocalPersistence,
   initializeAuth, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signOut, type User,
 } from 'firebase/auth'
 import { collection, deleteDoc, doc, getDocs, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore/lite'
 
+/** Both are public, from the Firebase console. App Check starts once they are filled in. */
+const APP_ID: string = '1:374496016984:web:6a12151e676a31af47682d'
+const RECAPTCHA_KEY: string = ''
+
 const app = initializeApp({
   apiKey: 'AIzaSyDJYFmWzQBJSV9OYAMlWnIv_QYZKKn-B-o',
   authDomain: 'cubelab-53853.firebaseapp.com',
   projectId: 'cubelab-53853',
+  ...(APP_ID ? { appId: APP_ID } : {}),
 })
+if (APP_ID && RECAPTCHA_KEY && location.hostname !== 'localhost') {
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true })
+}
 const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
   popupRedirectResolver: browserPopupRedirectResolver,

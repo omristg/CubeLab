@@ -88,18 +88,26 @@ let paused = false
 async function push(owner: string, to: Remote) {
   const start = noteEdits()
   if (start?.uid !== owner) return
+  let problem: unknown
   for (const shard of unsentShards(start.recs)) {
     let sent: Records = {}
-    await to.merge(shard, (stored) => {
-      const meta = readMeta()
-      const mine = meta?.uid === owner ? shardRecords(meta.recs, shard) : {}
-      sent = mergeRemote(mine, decodeShard(shard, stored))
-      return encodeShard(sent)
-    })
+    try {
+      await to.merge(shard, (stored) => {
+        const meta = readMeta()
+        const mine = meta?.uid === owner ? shardRecords(meta.recs, shard) : {}
+        sent = mergeRemote(mine, decodeShard(shard, stored))
+        return encodeShard(sent)
+      })
+    } catch (e) {
+      // One refused document must not hold back the others.
+      problem ??= e
+      continue
+    }
     const meta = noteEdits()
     if (meta?.uid !== owner || uid !== owner) return
     adopt(owner, mergeRemote(meta.recs, sent))
   }
+  if (problem) throw problem
 }
 
 async function run(pull: boolean) {

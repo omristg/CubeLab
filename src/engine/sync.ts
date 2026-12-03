@@ -12,11 +12,11 @@ export interface Rec { t: number; j?: string; s?: 1; f?: 1 }
 export type Records = Record<string, Rec>
 
 const SETS: SetId[] = ['OLL', 'PLL']
-/** The access rules accept the years 2000 to 2099. */
+/** The access rules accept 2025 up to next year, and 2000-01 for everything else. */
 const month = (at: number) => {
   const d = new Date(at)
   const y = d.getUTCFullYear()
-  return y >= 2000 && y <= 2099 ? d.toISOString().slice(0, 7) : '2000-01'
+  return y >= 2025 && y <= 2099 ? d.toISOString().slice(0, 7) : '2000-01'
 }
 const shardOf = (key: string) => key.slice(0, key.indexOf('/'))
 const idOf = (key: string) => key.slice(key.indexOf('/') + 1)
