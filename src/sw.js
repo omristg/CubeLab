@@ -28,7 +28,7 @@ async function repair() {
   if (missing.length) await cache.addAll(missing.map((u) => new Request(u, { cache: 'reload' })))
 }
 
-// A new version waits until the user agrees to reload.
+// A new version waits until the page asks for it: at start, or when the user agrees to reload.
 self.addEventListener('message', (e) => {
   if (e.data === 'update') self.skipWaiting()
   if (e.data === 'repair') e.waitUntil(repair().catch(() => {}))

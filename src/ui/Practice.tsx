@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Grade } from '../engine/mastery'
 import { diagramState } from '../engine/identify'
-import { caseAverage, current, masteryOf } from '../engine/session'
+import { caseAverage, current, masteryOf, type Session } from '../engine/session'
 import { alignment, finalTurn, stateAfter } from '../engine/solution'
 import { actions, algOf, caseById, useApp } from '../store'
 import { CaseDiagram } from './CaseDiagram'
@@ -14,9 +14,24 @@ import { CaseDialog } from './CaseDialog'
 const GRADES: [Grade, string][] = [['missed', 'Missed'], ['hesitated', 'Hesitated'], ['knew', 'Knew it']]
 const PREFS: ['showPicture' | 'showName' | 'autoNext' | 'practiceTimer', string][] = [['showPicture', 'Show picture'], ['showName', 'Show name'], ['autoNext', 'Next after rating'], ['practiceTimer', 'Timer']]
 
-export function Practice() {
+/** With `solo`, builds of that one case only, apart from the selection. */
+export function Practice({ solo }: { solo?: string }) {
   const app = useApp()
-  const session = app.sessions[app.set]
+  const main = app.sessions[app.set]
+  const own = app.solo?.id === solo ? app.solo?.session : undefined
+  const session = !solo ? main : own ? { ...own, mastery: main.mastery } : undefined
+  // Entered and left by the same component, which stays in place meanwhile.
+  useEffect(() => {
+    if (!solo) return
+    actions.enterSolo(solo)
+    return actions.leaveSolo
+  }, [solo])
+  return session ? <Builds solo={solo} session={session} /> : null
+}
+
+function Builds({ solo, session }: { solo?: string; session: Session }) {
+  const app = useApp()
+  const main = app.sessions[app.set]
   const item = current(session)
   const [revealedFor, setRevealedFor] = useState('')
   const [open, setOpen] = useState<string>()
@@ -25,8 +40,8 @@ export function Practice() {
   const ready = session.selected.length > 0
 
   useEffect(() => {
-    if (ready) actions.ensureItem()
-  }, [app.set, ready])
+    if (ready && !solo) actions.ensureItem()
+  }, [app.set, ready, solo])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -72,6 +87,7 @@ export function Practice() {
     <main className="practice">
       <section className="stage">
         <div className="setup">
+          {solo && <p className="row between solo-bar"><a className="link" href={href('algorithms', app.set, solo)}>← Algorithms</a><strong>{c.name} only</strong></p>}
           <p className="muted">
             {setInfo(app.set).start} Yellow up, blue front.
           </p>
@@ -84,7 +100,7 @@ export function Practice() {
           {app.prefs.showPicture || revealed
             ? <CaseDiagram state={view.picture} set={c.set} label="The case as pictured in the guide" />
             : <div className="hidden-shape">Picture hidden</div>}
-          <button className="link name" onClick={() => setOpen(c.id)}>{app.prefs.showName || revealed ? `${c.name} · ${c.groups[app.prefs.grouping]}` : 'Case details'}</button>
+          <button className="link name" onClick={() => setOpen(c.id)}>{solo || app.prefs.showName || revealed ? `${c.name} · ${c.groups[app.prefs.grouping]}` : 'Case details'}</button>
         </div>
 
         <div className="solution">
@@ -120,8 +136,8 @@ export function Practice() {
 
       <aside>
         <header className="row between">
-          <h2>Practicing {session.selected.length}</h2>
-          <a className="link" href={href('algorithms', app.set)}>Change</a>
+          <h2>{solo ? 'One case' : `Practicing ${session.selected.length}`}</h2>
+          <a className="link" href={href('algorithms', app.set, solo)}>{solo ? 'All cases' : 'Change'}</a>
         </header>
         <ul className="list">
           {weakest.map((id) => {
@@ -139,6 +155,11 @@ export function Practice() {
             )
           })}
         </ul>
+        {solo && (
+          <label className="check">
+            <input type="checkbox" checked={main.selected.includes(solo)} onChange={(e) => { actions.select(e.target.checked ? [...main.selected, solo] : main.selected.filter((id) => id !== solo)); e.target.blur() }} /> In my practice selection
+          </label>
+        )}
         <div className="prefs">
           {PREFS.map(([k, label]) => (
             <label className="check" key={k}>

@@ -201,6 +201,7 @@ kbd {
   border-radius: 12px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
 .pill a:hover {
   color: var(--ink);
@@ -881,4 +882,58 @@ aside {
 .choices span {
   font-size: 0.85rem;
   font-weight: 400;
+}
+.jump button {
+  position: relative;
+}
+.mark {
+  position: absolute;
+  inset: auto 18% 1px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.mark i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.count {
+  color: var(--muted);
+}
+.count.on {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tile-foot {
+  display: flex;
+  align-items: center;
+}
+.tile-foot .tile-pct {
+  flex: 1;
+  min-width: 0;
+  padding-right: 0.3rem;
+}
+.tile-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.tile-play svg {
+  width: 14px;
+  fill: var(--muted);
+}
+.tile-play:hover svg,
+.tile-play:focus-visible svg {
+  fill: var(--accent);
+}
+.tile-play:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.solo-bar {
+  margin-bottom: 0.6rem;
 }

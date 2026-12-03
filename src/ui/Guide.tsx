@@ -31,6 +31,8 @@ const SECTIONS: [string, string, ReactNode][] = [
   ['algorithms', 'Algorithms', (
     <ul>
       <li>Tap a case to select it, or use <strong>Select group</strong>, All, None, or Below 50%.</li>
+      <li>Press ▶ on a case to <strong>practice only that one</strong>, whatever is selected. Ratings count as usual; its builds and times are not added to the history of your selection.</li>
+      <li>A yellow line under a picture at the top shows how much of that group is selected.</li>
       <li>Tap its percentage to set how well you know it, lock that number, or save <strong>your own algorithm</strong>. CubeLab checks that it solves the case.</li>
       <li>Name a selection and press Save to reuse it later.</li>
       <li><strong>Group by</strong> switches between the Cube Academy and classic groups.</li>

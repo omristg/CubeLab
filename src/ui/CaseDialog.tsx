@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { diagramState } from '../engine/identify'
 import { masteryOf } from '../engine/session'
 import { algError } from '../engine/solution'
+import { href } from './route'
 import { actions, algOf, caseById, useApp } from '../store'
 import { ItemButton } from './Library'
 import { CaseDiagram } from './CaseDiagram'
@@ -47,6 +48,7 @@ export function CaseDialog({ id, onClose }: { id: string; onClose: () => void })
         {related.length > 0 && <div className="field"><span>Tutorials</span>{related.map((i) => <ItemButton key={i.id} item={i} />)}</div>}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
+          <a className="btn" href={href('practice', c.set, id)} onClick={onClose}>Practice only this</a>
           <button className="primary" disabled={!!error || !changed} onClick={() => actions.setAlg(id, draft.trim() === c.alg ? undefined : draft.trim())}>
             Save algorithm
           </button>

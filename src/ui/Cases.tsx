@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CASES, groupsOf } from '../data/cases'
 import { diagramState } from '../engine/identify'
 import { masteryOf } from '../engine/session'
@@ -11,11 +11,14 @@ import { CaseDialog } from './CaseDialog'
 
 const STATES = new Map(CASES.map((c) => [c.id, diagramState(c)]))
 
-export function Cases() {
+export function Cases({ focus }: { focus?: string }) {
   const app = useApp()
   const session = app.sessions[app.set]
   const [open, setOpen] = useState<string>()
   const [name, setName] = useState('')
+  useEffect(() => {
+    if (focus) document.getElementById(focus)?.scrollIntoView({ block: 'center' })
+  }, [focus])
   const cases = CASES.filter((c) => c.set === app.set)
   const groups = groupsOf(app.set, app.prefs.grouping)
   const selected = new Set(session.selected)
@@ -37,11 +40,16 @@ export function Cases() {
         <div className="row"><span className="muted">Group by</span><GroupingPicker /></div>
       </section>
       <nav className="jump" aria-label="Jump to group">
-        {groups.map((g, i) => (
-          <button key={g.name} title={g.name} onClick={() => document.getElementById(`group-${i}`)?.scrollIntoView({ behavior: 'smooth' })}>
-            <CaseDiagram state={STATES.get(g.cases[0].id)!} set={app.set} label={`Jump to ${g.name}`} />
+        {groups.map((g, i) => {
+          const on = g.cases.filter((c) => selected.has(c.id)).length
+          const label = on ? `${g.name}: ${on} of ${g.cases.length} selected` : g.name
+          return (
+          <button key={g.name} title={label} onClick={() => document.getElementById(`group-${i}`)?.scrollIntoView({ behavior: 'smooth' })}>
+            <CaseDiagram state={STATES.get(g.cases[0].id)!} set={app.set} label={`Jump to ${label}`} />
+            {on > 0 && <span className="mark" aria-hidden="true"><i style={{ width: `${(on / g.cases.length) * 100}%` }} /></span>}
           </button>
-        ))}
+          )
+        })}
       </nav>
       <section className="toolbar">
         <div className="row">
@@ -72,7 +80,7 @@ export function Cases() {
           <section key={g.name} id={`group-${i}`} className="group">
             <header className="row">
               <h2>{g.name}</h2>
-              <span className="muted">{on} / {list.length}</span>
+              <span className={on ? 'count on' : 'count'}>{on} / {list.length}</span>
               <button className="link" onClick={() => apply(list.map((c) => c.id), on < list.length)}>
                 {on < list.length ? 'Select group' : 'Clear group'}
               </button>
@@ -82,16 +90,25 @@ export function Cases() {
                 const m = masteryOf(session, c.id)
                 const pct = Math.round(m.value)
                 return (
-                  <article key={c.id} className={selected.has(c.id) ? 'tile on' : 'tile'}>
+                  <article key={c.id} id={c.id} className={selected.has(c.id) ? 'tile on' : 'tile'}>
                     <button className="tile-main" aria-pressed={selected.has(c.id)} aria-label={c.name} onClick={() => apply([c.id], !selected.has(c.id))}>
                       <CaseDiagram state={STATES.get(c.id)!} set={c.set} label={c.name} />
                       <span className="tile-name">{c.name}</span>
                       <span className="tile-alg">{algOf(app, c.id)}</span>
                     </button>
-                    <button className="tile-pct" aria-label={`${c.name}: ${pct}% known. Edit`} onClick={() => setOpen(c.id)}>
-                      <span className="bar"><i style={{ width: `${pct}%` }} /></span>
-                      <span>{pct}%{m.locked ? ' 🔒' : ''}</span>
-                    </button>
+                    <div className="tile-foot">
+                      <button className="tile-pct" aria-label={`${c.name}: ${pct}% known. Edit`} onClick={() => setOpen(c.id)}>
+                        <span className="bar"><i style={{ width: `${pct}%` }} /></span>
+                        <span>{pct}%{m.locked ? ' 🔒' : ''}</span>
+                      </button>
+                      <a
+                        className="tile-play" href={href('practice', c.set, c.id)} aria-label={`Practice ${c.name} only`} title="Practice only this case"
+                        // Going back lands on this case again.
+                        onClick={() => history.replaceState(null, '', href('algorithms', c.set, c.id))}
+                      >
+                        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>
+                      </a>
+                    </div>
                   </article>
                 )
               })}

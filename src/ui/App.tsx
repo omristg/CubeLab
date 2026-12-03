@@ -15,16 +15,18 @@ import { Settings } from './Settings'
 export function App() {
   const route = useRoute()
   const app = useApp()
-  const { waiting } = usePwa()
+  const { update } = usePwa()
   const set = 'set' in route ? route.set : undefined
   const here = set ?? app.set
+  const caseId = 'caseId' in route ? route.caseId : undefined
 
   useEffect(() => {
     if (set && set !== app.set) actions.setSet(set)
   }, [set, app.set])
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [route.page, set])
+    // The algorithms screen brings the case itself into view.
+    if (!(route.page === 'algorithms' && caseId)) window.scrollTo(0, 0)
+  }, [route.page, set, caseId])
 
   const link = (page: string, to: string, label: string) => (
     <a href={to} aria-current={route.page === page ? 'page' : undefined}>{label}</a>
@@ -58,13 +60,13 @@ export function App() {
       {route.page === 'privacy' && <Privacy />}
       {route.page === 'timer' && <Solve />}
       {route.page === 'settings' && <Settings />}
-      {waiting && (
+      {update && (
         <div className="update" role="status">
           A new version is ready.
-          <button className="primary" onClick={applyUpdate}>Reload</button>
+          <button className="primary" onClick={() => void applyUpdate()}>Reload</button>
         </div>
       )}
-      {set && set === app.set && (route.page === 'practice' ? <Practice /> : <Cases />)}
+      {set && set === app.set && (route.page === 'practice' ? <Practice key={caseId ?? ''} solo={caseId} /> : <Cases focus={caseId} />)}
     </>
   )
 }

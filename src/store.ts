@@ -19,6 +19,8 @@ export interface Prefs {
 }
 export interface Solving { solves: Solve[]; scrambles: string[]; cursor: number }
 export interface AppState {
+  /** Practice of one case on its own. Lasts until the screen is left and is never saved. */
+  solo?: { id: string; session: Session }
   prefsVersion: number
   set: SetId
   sessions: Record<SetId, Session>
@@ -136,7 +138,7 @@ export function reloadState() {
   const now = readSaved()
   if (now === saved || now === null) return
   saved = now
-  state = load()
+  state = { ...load(), solo: state.solo }
   listeners.forEach((l) => l())
 }
 if (typeof window !== 'undefined') {
@@ -148,7 +150,7 @@ if (typeof window !== 'undefined') {
 function update(patch: Partial<AppState>) {
   state = { ...state, ...patch }
   try {
-    const text = JSON.stringify(state)
+    const text = JSON.stringify({ ...state, solo: undefined })
     localStorage.setItem(KEY, text)
     saved = text
   } catch {
@@ -159,6 +161,16 @@ function update(patch: Partial<AppState>) {
 
 const session = (fn: (s: Session) => Session, set = state.set) =>
   update({ sessions: { ...state.sessions, [set]: fn(state.sessions[set]) } })
+
+/** Changes the builds on screen: those of the one case, or of the whole selection. Ratings are shared. */
+function builds(fn: (s: Session) => Session) {
+  const { solo } = state
+  if (!solo) return session(fn)
+  const { set } = caseById(solo.id)
+  const main = state.sessions[set]
+  const next = fn({ ...solo.session, mastery: main.mastery })
+  update({ solo: { ...solo, session: next }, sessions: { ...state.sessions, [set]: { ...main, mastery: next.mastery } } })
+}
 
 export const subscribe = (l: () => void) => {
   listeners.add(l)
@@ -196,7 +208,9 @@ export const actions = {
   setPenalty: (id: string, penalty: Penalty) => editSolve(id, (s) => ({ ...s, penalty })),
   deleteSolve: (id: string) => solving({ solves: state.solving.solves.filter((s) => s.id !== id) }),
   clearSolves: () => solving({ solves: [] }),
-  setItemTime: (ms: number) => session((s) => setTime(s, Math.round(ms))),
+  enterSolo: (id: string) => update({ solo: { id, session: next(createSession([id], state.sessions[caseById(id).set].mastery), POOL, rng) } }),
+  leaveSolo: () => update({ solo: undefined }),
+  setItemTime: (ms: number) => builds((s) => setTime(s, Math.round(ms))),
   setSet: (set: SetId) => update({ set }),
   select: (ids: string[]) => session((s) => setSelected(s, ids)),
   /** Make sure there is a build on screen that belongs to the current selection. */
@@ -206,10 +220,10 @@ export const actions = {
       const stale = item && s.cursor === s.items.length - 1 && !item.grade && !s.selected.includes(item.caseId)
       return !item || stale ? advance(s) : s
     }),
-  next: () => session(advance),
-  previous: () => session(previous),
+  next: () => builds(advance),
+  previous: () => builds(previous),
   grade: (g: Grade) =>
-    session((s) => {
+    builds((s) => {
       const graded = grade(s, g, rng)
       return state.prefs.autoNext ? advance(graded) : graded
     }),
