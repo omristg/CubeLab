@@ -1,6 +1,6 @@
 import type { Grouping } from '../data/cases'
+import { InstallSetting } from './Install'
 import { BackupPanel } from './BackupPanel'
-import { install, usePwa } from '../pwa'
 import { actions, useApp, type Prefs } from '../store'
 
 type Toggle = { [K in keyof Prefs]: Prefs[K] extends boolean ? K : never }[keyof Prefs]
@@ -26,7 +26,6 @@ export function GroupingPicker() {
 
 export function Settings() {
   const { prefs } = useApp()
-  const pwa = usePwa()
   return (
     <main className="settings">
       <h1>Settings</h1>
@@ -40,12 +39,7 @@ export function Settings() {
           <input type="checkbox" role="switch" checked={prefs[k]} onChange={(e) => actions.setPref({ [k]: e.target.checked })} />
         </label>
       ))}
-      {pwa.install && (
-        <section className="setting">
-          <div><h2>Install CubeLab</h2><p className="muted">Open it like any other app, also without internet.</p></div>
-          <button className="primary" onClick={() => void install()}>Install</button>
-        </section>
-      )}
+      <InstallSetting />
       <BackupPanel />
     </main>
   )

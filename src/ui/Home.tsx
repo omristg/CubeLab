@@ -5,6 +5,7 @@ import { masteryOf } from '../engine/session'
 import { averageOf, formatTime, result } from '../engine/solves'
 import { useApp } from '../store'
 import { CaseDiagram } from './CaseDiagram'
+import { InstallPrompt } from './Install'
 import { href } from './route'
 
 export function Home() {
@@ -13,6 +14,7 @@ export function Home() {
   return (
     <main className="home">
       <p className="note">New here? <a href="#/guide">Read the short guide</a>.</p>
+      <InstallPrompt />
       {PUZZLES.map((p) => (
         <section key={p.id}>
           <h1>{p.name}</h1>

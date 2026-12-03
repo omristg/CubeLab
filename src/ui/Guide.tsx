@@ -53,8 +53,8 @@ const SECTIONS: [string, string, ReactNode][] = [
   )],
   ['install', 'Install the app', (
     <ul>
-      <li><strong>Computer or Android:</strong> use Install in <a href="#/settings">Settings</a> when it appears, or the browser menu.</li>
-      <li><strong>iPhone or iPad:</strong> in Safari, tap Share, then Add to Home Screen. Its data may be separate from Safari, so move it with a backup.</li>
+      <li><strong>Computer or Android:</strong> use Install on Home or in <a href="#/settings">Settings</a> when it appears, or the browser menu.</li>
+      <li><strong>iPhone or iPad:</strong> in Safari, tap Share, then Add to Home Screen. Install it before you start practicing: its data may be separate from Safari, so move it with a backup.</li>
       <li>After the first visit CubeLab works offline, except for videos and links. A message appears when a new version is ready.</li>
     </ul>
   )],

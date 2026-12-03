@@ -18,9 +18,20 @@ self.addEventListener('activate', (e) => {
   )
 })
 
+// Other apps on this origin may delete caches that are not theirs. The page asks
+// for a check on every start, and a missing file is downloaded again.
+async function repair() {
+  const cache = await caches.open(CACHE)
+  const urls = FILES.map((f) => new URL(f, scope).href)
+  const have = new Set((await cache.keys()).map((r) => r.url))
+  const missing = urls.filter((u) => !have.has(u))
+  if (missing.length) await cache.addAll(missing.map((u) => new Request(u, { cache: 'reload' })))
+}
+
 // A new version waits until the user agrees to reload.
 self.addEventListener('message', (e) => {
   if (e.data === 'update') self.skipWaiting()
+  if (e.data === 'repair') e.waitUntil(repair().catch(() => {}))
 })
 
 self.addEventListener('fetch', (e) => {

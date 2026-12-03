@@ -834,3 +834,36 @@ aside {
     padding-inline: 0.4rem;
   }
 }
+.install {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: var(--card);
+}
+.install .grow {
+  flex: 1;
+  min-width: 0;
+}
+.install h2 {
+  font-size: 1.05rem;
+}
+.share {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+@media (max-width: 480px) {
+  .install {
+    gap: 0.6rem;
+    padding: 0.8rem;
+  }
+  .install img {
+    display: none;
+  }
+}
