@@ -9,7 +9,7 @@ import { collection, deleteDoc, doc, getDocs, getFirestore, runTransaction, serv
 
 /** Both are public, from the Firebase console. App Check starts once they are filled in. */
 const APP_ID: string = '1:374496016984:web:6a12151e676a31af47682d'
-const RECAPTCHA_KEY: string = ''
+const RECAPTCHA_KEY: string = '6LcbqT4uAAAAAHXsuYgBOBueOkFtDoUh1SF9DQSL'
 
 const app = initializeApp({
   apiKey: 'AIzaSyDJYFmWzQBJSV9OYAMlWnIv_QYZKKn-B-o',
